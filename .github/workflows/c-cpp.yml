@@ -1,0 +1,30 @@
+name: C/C++ CI
+
+on:
+  push:
+    branches: [ "SPU2" ]
+    tags: [ 'v*.*.*' ]
+  pull_request:
+    branches: [ "SPU2" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:   
+  build-artifact:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/classpaddev/hollyhock-3:v2.2.2
+      credentials:
+       username: ${{ github.actor }}
+       password: ${{ secrets.github_token }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: true
+    - run: make -j
+    - uses: actions/upload-artifact@v7
+      with:
+        path: dist/**
